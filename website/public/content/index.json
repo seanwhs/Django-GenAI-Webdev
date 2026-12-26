@@ -1,0 +1,29 @@
+{
+ "documents": [
+  {
+   "id": "main-book",
+   "label": "Main book",
+   "chapters": 19,
+   "blocks": 416
+  },
+  {
+   "id": "companion-workbook",
+   "label": "Companion Workbook",
+   "chapters": 19,
+   "blocks": 134
+  },
+  {
+   "id": "trainer-guide",
+   "label": "Trainer guide",
+   "chapters": 6,
+   "blocks": 32
+  },
+  {
+   "id": "student-guide",
+   "label": "Student guide",
+   "chapters": 4,
+   "blocks": 29
+  }
+ ],
+ "tutorials": 13
+}

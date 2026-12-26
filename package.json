@@ -1,0 +1,18 @@
+{
+  "name": "django-genai-webdev",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-Native Web Development with Django - educational ecosystem (books, tutorials, training, reference app, React portal)",
+  "license": "MIT",
+  "scripts": {
+    "audit": "node scripts/audit/audit-repo.mjs",
+    "audit:licenses": "node scripts/audit/audit-repo.mjs --licenses-only",
+    "test:app": "cd app && npm run test -- --run",
+    "test:website": "cd website && npm run test -- --run",
+    "build:app": "cd app && npm run build",
+    "build:website": "cd website && npm run build",
+    "build:all": "npm run build:app && VITE_BASE=/django-genai-webdev/ npm run build:website",
+    "test:e2e": "cd website && npm run test:e2e",
+    "verify": "npm run audit && npm run test:app && npm run test:website && npm run build:all"
+  }
+}

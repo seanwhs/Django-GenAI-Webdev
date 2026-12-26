@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "project": "AI-Native Web Development with Django - learning ecosystem",
+  "notes": "Attribution manifest for media and generated assets. Code licenses are covered by LICENSE (MIT) and THIRD_PARTY_NOTICES.md (dependency inventory).",
+  "assets": [
+    {
+      "path": "website/public/content/figures/fig-*.png",
+      "files": [
+        "fig-lifecycle.png",
+        "fig-architecture.png",
+        "fig-rag.png",
+        "fig-streaming.png",
+        "fig-guardrails.png",
+        "fig-testing-pyramid.png",
+        "fig-roadmap.png",
+        "fig-cost.png"
+      ],
+      "description": "Technical diagrams (request lifecycle, architecture, RAG pipeline, SSE sequence, guardrail chain, testing pyramid, roadmap, token-budget chart).",
+      "author": "Generated for this project with matplotlib (original work)",
+      "license": "CC BY-SA 4.0",
+      "data_note": "fig-cost.png uses illustrative modeling parameters / sample data, not vendor pricing."
+    },
+    {
+      "path": "website/public/content/figures/cartoon-*.png",
+      "files": [
+        "cartoon-teamwork.png",
+        "cartoon-prompting.png",
+        "cartoon-librarian.png",
+        "cartoon-gatekeeper.png",
+        "cartoon-pitfall.png"
+      ],
+      "description": "Cartoon illustrations used on covers and chapter openers (pair programming, prompting, RAG librarian, security gatekeeper, pitfall trap).",
+      "author": "Synthetic illustrations generated with the z-ai image generation service for this project",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "path": "website/public/favicon.svg",
+      "description": "Portal favicon (original vector).",
+      "author": "Original work for this project",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "path": "website/public/content/quiz-bank.json",
+      "description": "Checkpoint quiz bank (questions, answers, rationales).",
+      "author": "Original work for this project",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "fonts": [
+    {
+      "family": "Inter",
+      "use": "portal body typography (loaded from Google Fonts at runtime)",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://fonts.google.com/specimen/Inter"
+    },
+    {
+      "family": "Space Grotesk",
+      "use": "slide-deck headings (loaded from Google Fonts at render time)",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://fonts.google.com/specimen/Space+Grotesk"
+    },
+    {
+      "family": "JetBrains Mono",
+      "use": "code/numeric typography",
+      "license": "SIL Open Font License 1.1",
+      "url": "https://fonts.google.com/specimen/JetBrains+Mono"
+    }
+  ],
+  "third_party_material": [
+    {
+      "material": "Sample Web Site.zip (uploaded brief attachment)",
+      "handling": "Inspected for layout/navigation ideas only. Scraper artifacts (hts-cache/, hts-log.txt, .whtt files, cdn-cgi/) were identified and excluded; nothing from the archive is redistributed in this repository."
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs kept out of git but shipped in release archives
+dist/
+app/dist/
+coverage/
+
+# Test artifacts
+test-results/
+playwright-report/
+.playwright/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.log
+
+# Scraper artifacts (never commit these - see AUDIT.md)
+hts-cache/
+hts-log.txt
+*.whtt
+cdn-cgi/
