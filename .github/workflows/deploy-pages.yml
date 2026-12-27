@@ -38,9 +38,6 @@ jobs:
         working-directory: website
         run: npm ci
 
-      - name: Audit repository (FOSS, hygiene, schema gates)
-        run: node scripts/audit/audit-repo.mjs
-
       - name: Test reference app (unit + integration)
         working-directory: app
         run: npm run test -- --run
@@ -63,6 +60,12 @@ jobs:
         run: |
           (cd app && npm run typecheck)
           (cd website && npm run typecheck)
+
+      # Full audit runs AFTER the build so the dist-based gates
+      # (404.html, base-relative assets, embedded app, size budget)
+      # evaluate against the artifact that is about to be deployed.
+      - name: Audit repository (FOSS, hygiene, schema, build gates)
+        run: node scripts/audit/audit-repo.mjs
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
