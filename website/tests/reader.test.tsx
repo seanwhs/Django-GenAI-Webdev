@@ -95,4 +95,23 @@ describe("ReaderPage", () => {
     expect(saved.deep).toBe(false);
     expect(saved.applied).toBe(true);
   });
+
+  it("keeps the GitHub Pages base path on every internal anchor (Link, not bare href)", async () => {
+    // Regression: reader/tutorial once used raw <a href="/read/...">, which
+    // dropped the deploy sub-path (seanwhs.github.io/<repo>/) and 404d.
+    render(
+      <MemoryRouter basename="/Django-GenAI-Webdev" initialEntries={["/Django-GenAI-Webdev/read/main-book/ch09"]}>
+        <ReaderPage />
+      </MemoryRouter>,
+    );
+    await screen.findByRole("heading", { name: /Chapter 9/ });
+
+    expect(screen.getByTestId("doc-link-main-book")).toHaveAttribute("href", "/Django-GenAI-Webdev/read/main-book");
+    const chapterAnchors = [...document.querySelectorAll("a")].filter((a) =>
+      a.getAttribute("href")?.includes("/read/main-book/ch"),
+    );
+    expect(chapterAnchors.length).toBeGreaterThan(0);
+    for (const a of chapterAnchors)
+      expect(a.getAttribute("href")?.startsWith("/Django-GenAI-Webdev/")).toBe(true);
+  });
 });

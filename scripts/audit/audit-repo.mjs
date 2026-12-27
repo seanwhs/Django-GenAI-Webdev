@@ -2,7 +2,8 @@
 /**
  * Repository audit gates (run locally and in CI):
  *   1. FOSS & license audit    - LICENSE + THIRD_PARTY_NOTICES freshness, no disallowed licenses
- *   2. Artifact & hygiene      - no TODO/stub markers, no scraper debris, no secrets, TS-only portal src
+ *   2. Artifacts & hygiene      - no TODO/stub markers, no scraper debris, no secrets, TS-only portal src,
+ *                                 no literal root-relative <a href> (GitHub Pages base must survive)
  *   3. Quiz/assessment schema  - every bank item has options, an in-range answer, and a rationale
  *   4. Build & bundle budget   - dist exists, 404.html copied, base-relative assets, size budget
  *   5. Content integrity       - content index matches exported documents/tutorials
@@ -83,6 +84,28 @@ walk(join(ROOT, "website", "src"), (f) => portalSrc.push(f));
 const nonTs = portalSrc.filter((f) => !/\.(ts|tsx|css)$/.test(extname(f)));
 if (nonTs.length) fail("portal:typescript-only", nonTs.join(", "));
 else pass("portal:typescript-only", `${portalSrc.length} files, all TS/TSX/CSS`);
+
+// 2e ------------------------------------------- link prefixing (Pages base)
+// Root-relative string literals in <a href> bypass the router basename, so
+// on GitHub Pages they silently drop the repository path and 404 (live
+// incident: reader/tutorial anchors). Route clicks must use <Link>; file
+// URLs must be composed from BASE (import.meta.env.BASE_URL). Variable
+// hrefs (href={url}) are exempt because the value is built centrally.
+const RAW_HREF = /href\s*=\s*(?:["'`]\/|\{\s*["'`]\/)/;
+const hrefHits = [];
+for (const dir of [join(ROOT, "website", "src"), join(ROOT, "app", "src")]) {
+  walk(dir, (f) => {
+    if (!/\.(tsx|jsx)$/.test(extname(f))) return;
+    readFileSync(f, "utf8")
+      .split("\n")
+      .forEach((line, i) => {
+        if (RAW_HREF.test(line)) hrefHits.push(`${f.replace(ROOT + "/", "")}:${i + 1}`);
+      });
+  });
+}
+if (hrefHits.length)
+  fail("links:prefixed", `raw root-relative href on ${hrefHits.join(", ")} - use <Link> for routes or BASE for files`);
+else pass("links:prefixed", "no literal root-relative hrefs; routes via <Link>, files via BASE");
 
 // 3 ------------------------------------------------------------ quiz schema
 if (existsSync(join(ROOT, "website", "public", "content", "quiz-bank.json"))) {
