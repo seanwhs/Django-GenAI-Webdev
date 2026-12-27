@@ -1,4 +1,4 @@
-import { Component, Suspense, useEffect, useState, type ReactNode } from "react";
+import { Component, Suspense, useEffect, useMemo, useState, type ReactNode } from "react";
 import { hasWebGL, CONCEPT_PAIRS } from "../game/concepts";
 
 /** Error boundary around the 3D canvas: a crash must never take the page
@@ -21,73 +21,110 @@ export class GameErrorBoundary extends Component<{ children: ReactNode }, { fail
   }
 }
 
-/** The DOM matching game - same pairs, no WebGL required. Also the explicit
- * fallback for missing WebGL support and for load timeouts. */
-export function StaticFallback() {
-  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
-  const [matched, setMatched] = useState<Set<string>>(new Set());
-  const [wrong, setWrong] = useState<string | null>(null);
+/** Instructions shown in both the 3D and static versions of the game. */
+function HowToPlay() {
+  return (
+    <section
+      className="mt-4 rounded-xl border border-dashed border-[color:var(--teal)] bg-[#F0EDE5] p-4 text-sm text-[#3A4245]"
+      aria-label="How to play"
+    >
+      <h2 className="text-sm font-bold uppercase tracking-wide text-[color:var(--teal-dark)]">How to play</h2>
+      <ol className="mt-2 grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        <li>1. The sky shows 8 numbered course concepts (top arc) and 8 role descriptions (bottom dots), shuffled.</li>
+        <li>2. Click one item, then its matching partner; the rail buttons under the scene work too and order is free - pick either side first.</li>
+        <li>3. A correct pair turns deep green, links with a line and stays crossed out in the rail. A wrong try flashes red, costs one attempt, and lets you retry immediately.</li>
+        <li>4. Goal: link all 8 pairs in as few attempts as possible - the counter is your score.</li>
+        <li>5. Drag to orbit the constellation, scroll or pinch to zoom.</li>
+        <li>6. Reset game clears all progress and shuffles the descriptions to new positions.</li>
+      </ol>
+    </section>
+  );
+}
 
-  function pickRole(id: string) {
-    if (!selectedLabel) {
-      setWrong(id);
-      setTimeout(() => setWrong(null), 700);
+/** The DOM matching game - same pairs, no WebGL required. Also the explicit
+ * fallback for missing WebGL support and for load timeouts. Fully playable:
+ * either-side-first matching, attempt counter, and its own reset button. */
+export function StaticFallback() {
+  const [selected, setSelected] = useState<{ side: "concept" | "role"; id: string } | null>(null);
+  const [matched, setMatched] = useState<Set<string>>(new Set());
+  const [attempts, setAttempts] = useState(0);
+  const [wrong, setWrong] = useState<string | null>(null);
+  const [rowShift, setRowShift] = useState(2); // role list starts scrambled
+
+  function pick(side: "concept" | "role", id: string) {
+    if (matched.has(id)) return;
+    if (selected && selected.side === side) {
+      setSelected(null); // deselect
       return;
     }
-    if (selectedLabel === id) {
-      setMatched((prev) => new Set(prev).add(id));
-      setSelectedLabel(null);
-    } else {
-      setWrong(id);
-      setTimeout(() => setWrong(null), 700);
-      setSelectedLabel(null);
+    if (!selected) {
+      setSelected({ side, id });
+      return;
     }
+    setAttempts((a) => a + 1);
+    if (selected.id === id) {
+      setMatched((prev) => new Set(prev).add(id));
+    } else {
+      setWrong(`${side}:${id}`);
+      setTimeout(() => setWrong(null), 700);
+    }
+    setSelected(null);
   }
 
-  const roles = [...CONCEPT_PAIRS].sort((a, b) => a.role.localeCompare(b.role));
+  const roles = useMemo(() => {
+    const arr = [...CONCEPT_PAIRS];
+    const n = arr.length;
+    return Array.from({ length: n }, (_, i) => arr[(i * 3 + rowShift) % n]);
+  }, [rowShift]);
+
+  const done = matched.size === CONCEPT_PAIRS.length;
 
   return (
     <div className="rounded-2xl border border-[color:var(--line)] bg-white p-5" data-testid="game-static-fallback">
       <p className="text-sm font-semibold text-[color:var(--teal-dark)]">
-        Static matching version (no WebGL in use): pick a concept, then its description.
+        Static matching version (no WebGL in use): pick a concept, then its description - or either way round.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <h3 className="mb-2 text-sm font-bold uppercase text-[color:#5E6B73]">Concepts</h3>
           <div className="flex flex-wrap gap-2">
-            {CONCEPT_PAIRS.map((pair) => (
+            {CONCEPT_PAIRS.map((pair, i) => (
               <button
                 key={pair.id}
+                data-testid={`static-concept-${pair.id}`}
                 disabled={matched.has(pair.id)}
                 className={`rounded-full px-3 py-1.5 text-sm font-bold ${
                   matched.has(pair.id)
-                    ? "bg-[color:var(--teal-dark)] text-white"
-                    : selectedLabel === pair.id
+                    ? "bg-[color:var(--teal-dark)] text-white opacity-70"
+                    : selected?.side === "concept" && selected.id === pair.id
                       ? "bg-[color:var(--orange)] text-white"
                       : "bg-[color:var(--teal)] text-white"
                 }`}
-                onClick={() => setSelectedLabel(pair.id === selectedLabel ? null : pair.id)}
+                onClick={() => pick("concept", pair.id)}
               >
-                {pair.label}
+                {i + 1}. {pair.label}
               </button>
             ))}
           </div>
         </div>
         <div>
-          <h3 className="mb-2 text-sm font-bold uppercase text-[color:#5E6B73]">Roles</h3>
+          <h3 className="mb-2 text-sm font-bold uppercase text-[color:#5E6B73]">Roles (shuffled)</h3>
           <ul className="space-y-2">
             {roles.map((pair) => (
               <li key={pair.id}>
                 <button
+                  data-testid={`static-role-${pair.id}`}
                   disabled={matched.has(pair.id)}
                   className={`w-full rounded-lg border px-3 py-2 text-left text-sm ${
                     matched.has(pair.id)
                       ? "border-green-700 bg-green-50 text-green-900 line-through"
-                      : wrong === pair.id
+                      : wrong === `role:${pair.id}`
                         ? "border-red-600 bg-red-50"
-                        : "border-[color:var(--line)]"
+                        : selected?.side === "role" && selected.id === pair.id
+                          ? "border-[color:var(--orange)] bg-[#FBEFE8] font-semibold"
+                          : "border-[color:var(--line)]"
                   }`}
-                  onClick={() => pickRole(pair.id)}
+                  onClick={() => pick("role", pair.id)}
                 >
                   {pair.role}
                 </button>
@@ -96,9 +133,29 @@ export function StaticFallback() {
           </ul>
         </div>
       </div>
-      <p className="mt-4 text-sm" role="status">
-        Matched {matched.size} / {CONCEPT_PAIRS.length}
-      </p>
+      <div className="mt-4 flex flex-wrap items-center gap-4 text-sm">
+        <p role="status">
+          Matched <strong>{matched.size}</strong> / {CONCEPT_PAIRS.length} - Attempts: <strong>{attempts}</strong>
+        </p>
+        {done && (
+          <p className="font-bold text-[color:var(--teal-dark)]" role="status">
+            All pairs found in {attempts} attempts!
+          </p>
+        )}
+        <button
+          data-testid="static-reset"
+          className="ml-auto rounded-lg border border-[color:var(--line)] bg-white px-3 py-1.5 font-semibold hover:bg-[#F0EDE5]"
+          onClick={() => {
+            setMatched(new Set());
+            setSelected(null);
+            setAttempts(0);
+            setWrong(null);
+            setRowShift((s) => (s + 3) % CONCEPT_PAIRS.length);
+          }}
+        >
+          Reset game
+        </button>
+      </div>
     </div>
   );
 }
@@ -135,10 +192,13 @@ export default function GamePage() {
         Concept Constellation <span className="text-lg font-normal">(3D)</span>
       </h1>
       <p className="mt-2 max-w-3xl text-[#3A4245]">
-        Match each course concept to its role. The scene loads lazily per route; if WebGL is
-        unavailable, the context is lost, or the scene takes too long, the page falls back to a
-        fully playable static version - never a spinner, never a crash.
+        Match each course concept to its role. Click a concept, then the description you believe -
+        or start from either side. The rail under the scene mirrors every 3D node, so the game is
+        fully playable with touch, keyboard, or without WebGL (the page falls back to a static
+        version automatically - never a spinner, never a crash).
       </p>
+
+      <HowToPlay />
 
       {contextLost && (
         <div className="mt-4 rounded-lg bg-[#FBEFE8] px-4 py-2 text-sm text-[#7c3a17]" role="status">
