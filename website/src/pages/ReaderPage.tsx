@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 import { BlockRenderer } from "../components/BlockRenderer";
 import {
   blockRigor,
@@ -122,13 +122,13 @@ export function ReaderPageInner({
           <ul className="space-y-1 text-sm">
             {DOCS.map((d) => (
               <li key={d.id}>
-                <a
-                  href={`/read/${d.id}`}
+                <Link
+                  to={`/read/${d.id}`}
                   data-testid={`doc-link-${d.id}`}
                   className={d.id === doc.id ? "font-bold text-[color:var(--teal-dark)]" : "hover:underline"}
                 >
                   {d.label}
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -141,15 +141,15 @@ export function ReaderPageInner({
           <ul className="max-h-72 space-y-1 overflow-y-auto text-sm">
             {doc.chapters.map((c: Chapter) => (
               <li key={c.id}>
-                <a
-                  href={`/read/${doc.id}/${c.id}`}
+                <Link
+                  to={`/read/${doc.id}/${c.id}`}
                   className={`block rounded px-2 py-1 ${
                     c.id === chapter.id ? "bg-[#EAF3F1] font-semibold text-[color:var(--teal-dark)]" : "hover:bg-[#F0EDE5]"
                   }`}
                 >
                   {c.title}
                   <span className="ml-1 text-xs text-[color:#5E6B73]">({chapterWordCount(c)}w)</span>
-                </a>
+                </Link>
               </li>
             ))}
           </ul>
@@ -220,9 +220,9 @@ export function ReaderPageInner({
             <ul className="list-disc pl-5">
               {hitsInChapters.map((row) => (
                 <li key={row.id}>
-                  <a href={`/read/${doc.id}/${row.id}`} className="text-[color:var(--teal-dark)] hover:underline">
+                  <Link to={`/read/${doc.id}/${row.id}`} className="text-[color:var(--teal-dark)] hover:underline">
                     {row.title}
-                  </a>{" "}
+                  </Link>{" "}
                   - {row.hits} block hit(s)
                 </li>
               ))}
@@ -250,20 +250,20 @@ export function ReaderPageInner({
 
         <div className="no-print mt-8 flex justify-between text-sm">
           {doc.chapters.indexOf(chapter) > 0 && (
-            <a
-              href={`/read/${doc.id}/${doc.chapters[doc.chapters.indexOf(chapter) - 1].id}`}
+            <Link
+              to={`/read/${doc.id}/${doc.chapters[doc.chapters.indexOf(chapter) - 1].id}`}
               className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-2"
             >
               Previous chapter
-            </a>
+            </Link>
           )}
           {doc.chapters.indexOf(chapter) < doc.chapters.length - 1 && (
-            <a
-              href={`/read/${doc.id}/${doc.chapters[doc.chapters.indexOf(chapter) + 1].id}`}
+            <Link
+              to={`/read/${doc.id}/${doc.chapters[doc.chapters.indexOf(chapter) + 1].id}`}
               className="ml-auto rounded-lg border border-[color:var(--line)] bg-white px-4 py-2"
             >
               Next chapter
-            </a>
+            </Link>
           )}
         </div>
       </main>

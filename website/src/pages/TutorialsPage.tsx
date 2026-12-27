@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { BlockRenderer } from "../components/BlockRenderer";
 import { fetchJson, type TutorialPart } from "../lib/api";
 import { markVisited } from "../lib/mastery";
@@ -42,8 +42,8 @@ export default function TutorialsPage() {
         <ol className="space-y-1 text-sm">
           {parts.map((p) => (
             <li key={p.id}>
-              <a
-                href={`/tutorials/${p.id}`}
+              <Link
+                to={`/tutorials/${p.id}`}
                 className={`block rounded px-2 py-1.5 ${
                   p.id === active.id
                     ? "bg-[#EAF3F1] font-semibold text-[color:var(--teal-dark)]"
@@ -51,7 +51,7 @@ export default function TutorialsPage() {
                 }`}
               >
                 {p.title.replace(/^(Part \d+|Part \d+\/\d+)[ -]*/, "")}
-              </a>
+              </Link>
             </li>
           ))}
         </ol>
@@ -64,20 +64,20 @@ export default function TutorialsPage() {
         <BlockRenderer blocks={active.blocks} />
         <div className="no-print mt-8 flex justify-between text-sm">
           {parts.indexOf(active) > 0 && (
-            <a
-              href={`/tutorials/${parts[parts.indexOf(active) - 1].id}`}
+            <Link
+              to={`/tutorials/${parts[parts.indexOf(active) - 1].id}`}
               className="rounded-lg border border-[color:var(--line)] bg-white px-4 py-2"
             >
               Previous part
-            </a>
+            </Link>
           )}
           {parts.indexOf(active) < parts.length - 1 && (
-            <a
-              href={`/tutorials/${parts[parts.indexOf(active) + 1].id}`}
+            <Link
+              to={`/tutorials/${parts[parts.indexOf(active) + 1].id}`}
               className="ml-auto rounded-lg border border-[color:var(--line)] bg-white px-4 py-2"
             >
               Next part
-            </a>
+            </Link>
           )}
         </div>
       </main>
