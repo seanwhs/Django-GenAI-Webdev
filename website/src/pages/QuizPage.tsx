@@ -53,7 +53,13 @@ export default function QuizPage() {
             className={`rounded-lg px-4 py-2 text-sm font-semibold ${
               s.id === section.id ? "bg-[color:var(--teal)] text-white" : "border border-[color:var(--line)] bg-white"
             }`}
-            onClick={() => setSectionId(s.id)}
+            onClick={() => {
+              // Reset synchronously (the [section] effect alone would leave a
+              // one-frame stale window where submit looks answerable).
+              setSectionId(s.id);
+              setAnswers(new Array(s.questions.length).fill(-1));
+              setSubmitted(false);
+            }}
           >
             {s.title}
           </button>
@@ -122,7 +128,7 @@ export default function QuizPage() {
       ) : (
         <button
           className="mt-6 rounded-lg bg-[color:var(--teal)] px-5 py-2.5 font-semibold text-white disabled:opacity-50"
-          disabled={answers.some((a) => a === -1)}
+          disabled={answers.length !== section.questions.length || answers.some((a) => a === -1)}
           data-testid="quiz-submit"
           onClick={() => {
             const scored = scoreSection(section, answers);
